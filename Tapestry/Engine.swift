@@ -80,6 +80,10 @@ final class Detector {
     private var moved = false
     private var holding: Mapping?
     private var held = false
+    /// A swipe already fired mid-gesture, so lifting the fingers does nothing more.
+    private var swiped = false
+
+    private static var frontmostApp: String? { NSWorkspace.shared.frontmostApplication?.bundleIdentifier }
 
     func frame(fingers n: Int, centroid: SIMD2<Float>, time t: Double) {
         let store = Store.shared
@@ -97,8 +101,19 @@ final class Detector {
             if simd_distance(centroid, anchor) > moveTolerance { moved = true }
         }
 
+        // Swipes fire as soon as the fingers travel far enough, without waiting for them to lift.
+        if store.teaching == nil, !held, !swiped, moved, n == maxFingers, let anchor, let reachedAt,
+           t - reachedAt <= maxSwipeDuration,
+           let motion = Motion.swipe([(centroid.x - anchor.x) * aspect, centroid.y - anchor.y]),
+           let mapping = store.mapping(for: Trigger(fingers: n, motion: motion), app: Self.frontmostApp) {
+            log.info("swipe matched: \(mapping.trigger.title, privacy: .public)")
+            swiped = true
+            Performer.run(mapping.action)
+            store.didFire(mapping)
+        }
+
         if store.teaching == nil, holding == nil, !held, n == maxFingers, !moved, let reachedAt, t - reachedAt >= holdDelay,
-           let mapping = store.mapping(for: Trigger(fingers: n, motion: .hold)) {
+           let mapping = store.mapping(for: Trigger(fingers: n, motion: .hold), app: Self.frontmostApp) {
             log.info("hold matched: \(mapping.trigger.title, privacy: .public)")
             holding = mapping
             held = true
@@ -118,7 +133,7 @@ final class Detector {
             teach(duration: duration, delta: delta)
             return
         }
-        guard !held else { return }
+        guard !held, !swiped else { return }
 
         let motion: Motion?
         if !moved {
@@ -126,7 +141,7 @@ final class Detector {
         } else {
             motion = duration <= maxSwipeDuration ? Motion.swipe([delta.x * aspect, delta.y]) : nil
         }
-        guard let motion, let mapping = store.mapping(for: Trigger(fingers: maxFingers, motion: motion)) else { return }
+        guard let motion, let mapping = store.mapping(for: Trigger(fingers: maxFingers, motion: motion), app: Self.frontmostApp) else { return }
         log.info("matched: \(mapping.trigger.title, privacy: .public) (accessibility=\(AXIsProcessTrusted()))")
         Performer.run(mapping.action)
         store.didFire(mapping)
@@ -164,6 +179,7 @@ final class Detector {
         moved = false
         holding = nil
         held = false
+        swiped = false
     }
 }
 
@@ -200,6 +216,8 @@ enum Multitouch {
             }
         }
         let centroid = touching > 0 ? sum / Float(touching) : sum
+        let fingerCount = touching
+        ScrollBlocker.fingers.withLock { $0 = fingerCount }
         DispatchQueue.main.async {
             MainActor.assumeIsolated {
                 Detector.shared.frame(fingers: touching, centroid: centroid, time: timestamp)
@@ -235,6 +253,68 @@ enum Multitouch {
         }
         devices = nil
         Detector.shared.reset()
+    }
+}
+
+// MARK: - Scroll blocking
+
+/// With the system's three-finger swipes off, macOS turns three-finger movement into scrolling.
+/// While that many fingers are down and the front app has a swipe for that count, scroll events,
+/// and the momentum that follows them, are dropped so the swipe doesn't also scroll the page.
+enum ScrollBlocker {
+    /// Fingers on the trackpad right now, written straight from the multitouch thread so a scroll
+    /// event never reads a count the main thread hasn't caught up to.
+    static let fingers = OSAllocatedUnfairLock(initialState: 0)
+    /// A scroll was dropped, so its momentum is dropped too, until a new scroll begins.
+    private static let droppingMomentum = OSAllocatedUnfairLock(initialState: false)
+    nonisolated(unsafe) private static var tap: CFMachPort?
+
+    private static let callback: CGEventTapCallBack = { _, type, event, _ in
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            return Unmanaged.passUnretained(event)
+        }
+        return shouldDrop(event) ? nil : Unmanaged.passUnretained(event)
+    }
+
+    private static func shouldDrop(_ event: CGEvent) -> Bool {
+        if event.getIntegerValueField(.scrollWheelEventMomentumPhase) != 0 {
+            return droppingMomentum.withLock { $0 }
+        }
+        let n = fingers.withLock { $0 }
+        if n >= 3, MainActor.assumeIsolated({ frontAppHasSwipe(fingers: n) }) {
+            droppingMomentum.withLock { $0 = true }
+            return true
+        }
+        if event.getIntegerValueField(.scrollWheelEventScrollPhase) == 1 {  // a new scroll began
+            droppingMomentum.withLock { $0 = false }
+        }
+        return false
+    }
+
+    /// The tap runs on the main run loop, so the store can be read directly.
+    @MainActor
+    private static func frontAppHasSwipe(fingers n: Int) -> Bool {
+        let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        return Store.shared.mappings.contains {
+            $0.enabled && $0.trigger.fingers == n && $0.trigger.motion.isSwipe && $0.runs(in: app)
+        }
+    }
+
+    @MainActor
+    static func start() {
+        guard tap == nil else { return }
+        guard let port = CGEvent.tapCreate(
+            tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
+            eventsOfInterest: CGEventMask(1 << CGEventType.scrollWheel.rawValue),
+            callback: callback, userInfo: nil
+        ) else {
+            log.error("scroll blocker: event tap failed (accessibility=\(AXIsProcessTrusted()))")
+            return
+        }
+        tap = port
+        CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
+        log.info("scroll blocker started")
     }
 }
 

@@ -16,7 +16,9 @@ Each gesture is a finger count and a motion:
 - **Fingers:** three, four, or five.
 - **Tap:** rest the fingers without moving, then lift within 0.6 seconds. Quicker touches than the tap press time (Settings, 200 ms by default) are ignored, so drags and swipes don't trigger taps.
 - **Hold:** rest the fingers for a moment. A key stays down until you lift.
-- **Swipe:** up, down, left, right, or diagonal, within a second. Make it deliberate: travel about a third of the trackpad's height. Straight swipes must stay within 20° of their direction, diagonals within 12° of a true diagonal, like corner to corner. Movements in between are left to macOS.
+- **Swipe:** up, down, left, right, or diagonal, within a second. It runs as soon as the fingers travel about a sixth of the trackpad's height, without waiting for them to lift. Straight swipes must stay within 20° of their direction, diagonals within 12° of a true diagonal, like corner to corner. Movements in between are left to macOS.
+
+Each gesture runs in every app, or only in the apps you add under **Apps** on its card. When two gestures match, one set for the app in front runs before one for all apps, so the same swipe can press different keys in different apps.
 
 To set a gesture by doing it, open its card, click **Record Gesture**, then tap, hold, or swipe on the trackpad. Tapestry fills in the fingers and motion, or says why the gesture didn't count. Gestures don't run their actions while recording.
 
@@ -30,13 +32,13 @@ To set a gesture by doing it, open its card, click **Record Gesture**, then tap,
 
 1. Build and open Tapestry (see below). The woven glyph appears in the menu bar, and the gestures window opens.
 2. Grant Accessibility when macOS asks. Tapestry needs it to press keys. If you missed the prompt, use **Allow** in the menu bar popover.
-3. Tapestry only listens to the trackpad. It can't stop macOS from also acting on the same gesture. If a three-finger tap also looks things up, turn off Look up & data detectors in System Settings > Trackpad. If your swipes also switch Spaces, move those system gestures to a finger count you don't use here.
+3. While the app in front has a swipe for the fingers on the trackpad, Tapestry stops them from also scrolling the page. Otherwise it only listens to the trackpad, and can't stop macOS from also acting on the same gesture. If a three-finger tap also looks things up, turn off Look up & data detectors in System Settings > Trackpad. If your swipes also switch Spaces, move those system gestures to a finger count you don't use here.
 
 **Open Tapestry at login** is in Settings.
 
 ## How it works
 
-Tapestry reads raw touches from Apple's private `MultitouchSupport` framework, the same one BetterTouchTool uses. For each touch it tracks the most fingers down, how long they stayed, and how far their center moved. When that matches a gesture, it posts key events with `CGEvent`, runs `shortcuts run`, or opens the app or link with `NSWorkspace`. Tapestry has no network access and no analytics. It stores only your gestures.
+Tapestry reads raw touches from Apple's private `MultitouchSupport` framework, the same one BetterTouchTool uses. For each touch it tracks the most fingers down, how long they stayed, and how far their center moved. When that matches a gesture for the app in front, it posts key events with `CGEvent`, runs `shortcuts run`, or opens the app or link with `NSWorkspace`. An event tap drops scroll events while the fingers of a swipe set for the app in front are down. Tapestry has no network access and no analytics. It stores only your gestures.
 
 Because the framework is private, a future macOS update could break it.
 

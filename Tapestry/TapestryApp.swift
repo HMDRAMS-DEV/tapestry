@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
             log.info("launch: accessibility=\(AXIsProcessTrusted()) mappings=\(Store.shared.mappings.count)")
             Multitouch.start()
+            ScrollBlocker.start()
 
             // Trackpads stop reporting after sleep, and a Magic Trackpad can connect later.
             _ = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in

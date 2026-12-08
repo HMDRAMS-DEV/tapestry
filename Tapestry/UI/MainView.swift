@@ -158,6 +158,7 @@ struct MappingEditor: View {
                 .fixedSize()
             }
             row("") { value }
+            row("Apps") { AppsField(apps: $mapping.apps) }
 
             ForEach(notes, id: \.self) { note in
                 Label(note, systemImage: "info.circle")
@@ -243,7 +244,7 @@ struct MappingEditor: View {
         var notes: [String] = []
         let trigger = mapping.trigger
         if store.isShared(mapping) {
-            notes.append("Another gesture uses this too. The one higher in the list runs.")
+            notes.append("Another gesture uses this too. The one higher in the list runs. A gesture set for an app runs before one for all apps.")
         }
         if trigger == Trigger(fingers: 3, motion: .tap) {
             notes.append("If a three-finger tap also looks things up, turn off Look up & data detectors in System Settings > Trackpad.")
@@ -354,6 +355,63 @@ struct KeyRecorder: View {
         recording = false
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
+    }
+}
+
+/// The apps a gesture runs in, as removable chips. None means every app.
+struct AppsField: View {
+    @Binding var apps: [String]
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if apps.isEmpty {
+                Text("All apps")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.muted)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(apps, id: \.self) { chip($0) }
+                }
+            }
+            .frame(maxWidth: 300)
+            .fixedSize(horizontal: apps.count < 3, vertical: false)
+            Button("Add App…") { choose() }
+        }
+    }
+
+    private func chip(_ bundleID: String) -> some View {
+        HStack(spacing: 5) {
+            if let url = AppInfo.url(bundleID) {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                    .resizable()
+                    .frame(width: 16, height: 16)
+            }
+            Text(AppInfo.name(bundleID))
+                .font(.system(size: 12, weight: .medium))
+                .lineLimit(1)
+            Button {
+                apps.removeAll { $0 == bundleID }
+            } label: {
+                Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+            }
+            .buttonStyle(.plain)
+            .help("Remove")
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Theme.quietWash, in: Capsule())
+        .help(bundleID)
+    }
+
+    private func choose() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.application]
+        panel.allowsMultipleSelection = true
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        guard panel.runModal() == .OK else { return }
+        let picked = panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier }
+        apps += picked.filter { !apps.contains($0) }
     }
 }
 
