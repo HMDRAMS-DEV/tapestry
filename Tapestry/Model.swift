@@ -269,7 +269,9 @@ enum Keys {
 @MainActor
 @Observable
 final class Store {
-    static let shared = Store()
+    static let shared = Store(defaults: .standard)
+
+    private let defaults: UserDefaults
 
     struct Fired: Equatable {
         var trigger: Trigger
@@ -282,8 +284,8 @@ final class Store {
 
     /// Seconds the fingers must rest before a lift counts as a tap. Quicker touches are usually the
     /// start of a drag or swipe.
-    var minTapDuration: Double = UserDefaults.standard.object(forKey: Keys.minTapDuration) as? Double ?? 0.2 {
-        didSet { UserDefaults.standard.set(minTapDuration, forKey: Keys.minTapDuration) }
+    var minTapDuration: Double {
+        didSet { defaults.set(minTapDuration, forKey: Keys.minTapDuration) }
     }
 
     /// The last gesture that ran an action. The menu bar glyph lights up when it changes.
@@ -298,8 +300,10 @@ final class Store {
     /// Why the last gesture did not teach, shown under the Teach button.
     var teachHint: String?
 
-    private init() {
-        if let data = UserDefaults.standard.data(forKey: Keys.mappings),
+    init(defaults: UserDefaults) {
+        self.defaults = defaults
+        minTapDuration = defaults.object(forKey: Keys.minTapDuration) as? Double ?? 0.2
+        if let data = defaults.data(forKey: Keys.mappings),
            let saved = try? JSONDecoder().decode([Mapping].self, from: data) {
             mappings = saved
         } else {
@@ -357,7 +361,7 @@ final class Store {
 
     private func save() {
         if let data = try? JSONEncoder().encode(mappings) {
-            UserDefaults.standard.set(data, forKey: Keys.mappings)
+            defaults.set(data, forKey: Keys.mappings)
         }
     }
 }
