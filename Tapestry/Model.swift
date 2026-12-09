@@ -62,12 +62,12 @@ enum Motion: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    /// The swipe a movement matches. A swipe must be deliberate: long (about a third of the
-    /// trackpad's height, roughly 3 cm) and close to its direction. Diagonals must be within 12° of a
+    /// The swipe a movement matches. A swipe must be deliberate: long (about a sixth of the
+    /// trackpad's height, roughly 1.5 cm) and close to its direction. Diagonals must be within 12° of a
     /// true diagonal, so a quick straight swipe that drifts 20-30° does not count as one. Straight
     /// swipes may drift 20°. Movements between the two match nothing.
     static func swipe(_ delta: SIMD2<Float>) -> Motion? {
-        let minLength: Float = 0.3
+        let minLength: Float = 0.15
         guard simd_length(delta) >= minLength else { return nil }
         let degrees = atan2(delta.y, delta.x) * 180 / .pi
         let octant = Int((degrees / 45).rounded())
@@ -207,9 +207,50 @@ struct Mapping: Codable, Identifiable, Hashable {
     var id = UUID()
     var trigger: Trigger
     var action: Action
+    /// Bundle IDs of the apps this gesture runs in. Empty runs it in every app.
+    var apps: [String]
     var enabled = true
 
-    var summary: String { action.summary(holding: trigger.motion == .hold) }
+    var summary: String {
+        let action = action.summary(holding: trigger.motion == .hold)
+        guard !apps.isEmpty else { return action }
+        return "\(action) in \(apps.map(AppInfo.name).formatted(.list(type: .and)))"
+    }
+
+    /// Whether this gesture runs while `app` is frontmost.
+    func runs(in app: String?) -> Bool {
+        apps.isEmpty || app.map(apps.contains) == true
+    }
+
+    /// Whether this and `other` can both run in some app.
+    func overlaps(_ other: Mapping) -> Bool {
+        apps.isEmpty || other.apps.isEmpty || !Set(apps).isDisjoint(with: other.apps)
+    }
+}
+
+extension Mapping {
+    private enum CodingKeys: String, CodingKey { case id, trigger, action, apps, enabled }
+
+    /// Gestures saved before per-app scoping have no `apps`, and keep running everywhere.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        trigger = try c.decode(Trigger.self, forKey: .trigger)
+        action = try c.decode(Action.self, forKey: .action)
+        apps = try c.decodeIfPresent([String].self, forKey: .apps) ?? []
+        enabled = try c.decode(Bool.self, forKey: .enabled)
+    }
+}
+
+enum AppInfo {
+    static func url(_ bundleID: String) -> URL? {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+    }
+
+    static func name(_ bundleID: String) -> String {
+        guard let url = url(bundleID) else { return bundleID }
+        return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
+    }
 }
 
 // MARK: - Store
@@ -228,7 +269,9 @@ enum Keys {
 @MainActor
 @Observable
 final class Store {
-    static let shared = Store()
+    static let shared = Store(defaults: .standard)
+
+    private let defaults: UserDefaults
 
     struct Fired: Equatable {
         var trigger: Trigger
@@ -241,8 +284,8 @@ final class Store {
 
     /// Seconds the fingers must rest before a lift counts as a tap. Quicker touches are usually the
     /// start of a drag or swipe.
-    var minTapDuration: Double = UserDefaults.standard.object(forKey: Keys.minTapDuration) as? Double ?? 0.2 {
-        didSet { UserDefaults.standard.set(minTapDuration, forKey: Keys.minTapDuration) }
+    var minTapDuration: Double {
+        didSet { defaults.set(minTapDuration, forKey: Keys.minTapDuration) }
     }
 
     /// The last gesture that ran an action. The menu bar glyph lights up when it changes.
@@ -257,25 +300,32 @@ final class Store {
     /// Why the last gesture did not teach, shown under the Teach button.
     var teachHint: String?
 
-    private init() {
-        if let data = UserDefaults.standard.data(forKey: Keys.mappings),
+    init(defaults: UserDefaults) {
+        self.defaults = defaults
+        minTapDuration = defaults.object(forKey: Keys.minTapDuration) as? Double ?? 0.2
+        if let data = defaults.data(forKey: Keys.mappings),
            let saved = try? JSONDecoder().decode([Mapping].self, from: data) {
             mappings = saved
         } else {
             mappings = [
-                Mapping(trigger: Trigger(fingers: 5, motion: .tap), action: .key(.returnKey)),
-                Mapping(trigger: Trigger(fingers: 3, motion: .tap), action: .key(.option)),
+                Mapping(trigger: Trigger(fingers: 5, motion: .tap), action: .key(.returnKey), apps: []),
+                Mapping(trigger: Trigger(fingers: 3, motion: .tap), action: .key(.option), apps: []),
             ]
         }
     }
 
-    /// The first enabled mapping for a gesture.
-    func mapping(for trigger: Trigger) -> Mapping? {
-        mappings.first { $0.enabled && $0.trigger == trigger }
+    /// The first enabled mapping for a gesture in `app`, preferring one scoped to that app over one
+    /// that runs everywhere.
+    func mapping(for trigger: Trigger, app: String?) -> Mapping? {
+        let candidates = mappings.filter { $0.enabled && $0.trigger == trigger && $0.runs(in: app) }
+        return candidates.first { !$0.apps.isEmpty } ?? candidates.first
     }
 
     func isShared(_ mapping: Mapping) -> Bool {
-        mappings.contains { $0.id != mapping.id && $0.enabled && $0.trigger == mapping.trigger }
+        mappings.contains {
+            $0.id != mapping.id && $0.enabled && $0.trigger == mapping.trigger
+                && $0.apps.isEmpty == mapping.apps.isEmpty && $0.overlaps(mapping)
+        }
     }
 
     /// A new mapping on the first gesture nothing uses yet.
@@ -285,7 +335,7 @@ final class Store {
         let trigger = Motion.allCases.lazy
             .flatMap { motion in Trigger.fingerChoices.map { Trigger(fingers: $0, motion: motion) } }
             .first { !used.contains($0) } ?? Trigger(fingers: 4, motion: .tap)
-        let mapping = Mapping(trigger: trigger, action: .key(.returnKey))
+        let mapping = Mapping(trigger: trigger, action: .key(.returnKey), apps: [])
         mappings.append(mapping)
         return mapping
     }
@@ -311,7 +361,7 @@ final class Store {
 
     private func save() {
         if let data = try? JSONEncoder().encode(mappings) {
-            UserDefaults.standard.set(data, forKey: Keys.mappings)
+            defaults.set(data, forKey: Keys.mappings)
         }
     }
 }
