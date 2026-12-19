@@ -74,12 +74,13 @@ extension NSColor {
 }
 
 enum Format {
+    @MainActor
     static func ago(_ date: Date, now: Date) -> String {
         let seconds = now.timeIntervalSince(date)
-        if seconds < 60 { return "just now" }
-        if seconds < 3600 { return "\(Int(seconds / 60))m ago" }
-        if seconds < 86400 { return "\(Int(seconds / 3600))h ago" }
-        return "\(Int(seconds / 86400))d ago"
+        if seconds < 60 { return Localizer.shared.t("format.ago.now") }
+        if seconds < 3600 { return Localizer.shared.t("format.ago.minutes", Int(seconds / 60)) }
+        if seconds < 86400 { return Localizer.shared.t("format.ago.hours", Int(seconds / 3600)) }
+        return Localizer.shared.t("format.ago.days", Int(seconds / 86400))
     }
 }
 

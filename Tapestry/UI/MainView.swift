@@ -12,15 +12,15 @@ struct MainView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Gestures")
+                    Text(Localizer.shared.t("main.title"))
                         .display(32)
                         .foregroundStyle(Theme.ink)
                     Spacer()
-                    IconButton(symbol: "plus", help: "Add a gesture", size: 30) {
+                    IconButton(symbol: "plus", help: Localizer.shared.t("main.add_gesture.help"), size: 30) {
                         let mapping = store.add()
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { expanded = mapping.id }
                     }
-                    IconButton(symbol: "gearshape", help: "Settings", size: 30) {
+                    IconButton(symbol: "gearshape", help: Localizer.shared.t("main.settings.help"), size: 30) {
                         openWindow(id: WindowID.settings)
                         NSApp.activate()
                     }
@@ -32,7 +32,7 @@ struct MainView: View {
                 }
 
                 if store.mappings.isEmpty {
-                    Text("Add a gesture with the + button.")
+                    Text(Localizer.shared.t("main.empty"))
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
                 }
@@ -47,7 +47,7 @@ struct MainView: View {
 
                 if let fired = store.lastFired {
                     TimelineView(.periodic(from: .now, by: 30)) { context in
-                        Text("Last gesture: \(fired.trigger.title), \(Format.ago(fired.date, now: context.date))")
+                        Text(Localizer.shared.t("main.last_gesture", fired.trigger.title, Format.ago(fired.date, now: context.date)))
                             .font(.system(size: 11))
                             .foregroundStyle(Theme.muted)
                             .frame(maxWidth: .infinity)
@@ -94,7 +94,7 @@ struct MappingCard: View {
                             .foregroundStyle(Theme.muted)
                     }
                     Spacer()
-                    Toggle("On", isOn: $mapping.enabled)
+                    Toggle(Localizer.shared.t("card.toggle.on"), isOn: $mapping.enabled)
                         .toggleStyle(.switch)
                         .controlSize(.small)
                         .tint(Theme.accent)
@@ -128,31 +128,31 @@ struct MappingEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            row("Teach") { TeachButton(id: mapping.id) }
-            row("Fingers") {
-                Picker("Fingers", selection: $mapping.trigger.fingers) {
+            row(Localizer.shared.t("editor.teach")) { TeachButton(id: mapping.id) }
+            row(Localizer.shared.t("editor.fingers")) {
+                Picker(Localizer.shared.t("editor.fingers"), selection: $mapping.trigger.fingers) {
                     ForEach(Trigger.fingerChoices, id: \.self) { Text("\($0)").tag($0) }
                 }
                 .fixedSize()
             }
-            row("Gesture") {
-                Picker("Gesture", selection: style) {
-                    Text("Tap").tag(Motion.tap)
-                    Text("Hold").tag(Motion.hold)
-                    Text("Swipe").tag(Motion.upRight)
+            row(Localizer.shared.t("editor.gesture")) {
+                Picker(Localizer.shared.t("editor.gesture"), selection: style) {
+                    Text(Localizer.shared.t("motion.tap")).tag(Motion.tap)
+                    Text(Localizer.shared.t("motion.hold")).tag(Motion.hold)
+                    Text(Localizer.shared.t("motion.swipe")).tag(Motion.upRight)
                 }
                 .fixedSize()
             }
             if mapping.trigger.motion.isSwipe {
-                row("Direction") {
-                    Picker("Direction", selection: $mapping.trigger.motion) {
+                row(Localizer.shared.t("editor.direction")) {
+                    Picker(Localizer.shared.t("editor.direction"), selection: $mapping.trigger.motion) {
                         ForEach(Motion.directions) { Text($0.short).tag($0) }
                     }
                     .fixedSize()
                 }
             }
-            row("Action") {
-                Picker("Action", selection: kind) {
+            row(Localizer.shared.t("editor.action")) {
+                Picker(Localizer.shared.t("editor.action"), selection: kind) {
                     ForEach(Action.Kind.allCases) { Text($0.label).tag($0) }
                 }
                 .fixedSize()
@@ -168,7 +168,7 @@ struct MappingEditor: View {
 
             HStack {
                 Spacer()
-                Button("Remove Gesture", role: .destructive) {
+                Button(Localizer.shared.t("editor.remove"), role: .destructive) {
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { store.remove(mapping.id) }
                 }
                 .buttonStyle(.plain)
@@ -200,8 +200,8 @@ struct MappingEditor: View {
         case .key(let combo):
             KeyRecorder(combo: Binding(get: { combo }, set: { mapping.action = .key($0) }))
         case .shortcut(let name):
-            Picker("Shortcut", selection: Binding(get: { name }, set: { mapping.action = .shortcut($0) })) {
-                if name.isEmpty { Text("Choose a shortcut").tag("") }
+            Picker(Localizer.shared.t("editor.shortcut"), selection: Binding(get: { name }, set: { mapping.action = .shortcut($0) })) {
+                if name.isEmpty { Text(Localizer.shared.t("editor.choose_shortcut")).tag("") }
                 ForEach(shortcuts.contains(name) || name.isEmpty ? shortcuts : [name] + shortcuts, id: \.self) {
                     Text($0).tag($0)
                 }
@@ -243,21 +243,21 @@ struct MappingEditor: View {
         var notes: [String] = []
         let trigger = mapping.trigger
         if store.isShared(mapping) {
-            notes.append("Another gesture uses this too. The one higher in the list runs.")
+            notes.append(Localizer.shared.t("notes.shared"))
         }
         if trigger == Trigger(fingers: 3, motion: .tap) {
-            notes.append("If a three-finger tap also looks things up, turn off Look up & data detectors in System Settings > Trackpad.")
+            notes.append(Localizer.shared.t("notes.lookup"))
         }
         if trigger.motion.isSwipe, trigger.fingers < 5, [.up, .down, .left, .right].contains(trigger.motion) {
-            notes.append("macOS may use \(trigger.fingers)-finger straight swipes for Spaces, Mission Control, and App Exposé, and both will run. Turn those off or move them to the other finger count in System Settings > Trackpad > More Gestures.")
+            notes.append(Localizer.shared.t("notes.straight_swipe", trigger.fingers))
         } else if trigger.motion.isSwipe, trigger.fingers < 5 {
-            notes.append("macOS may use \(trigger.fingers)-finger swipes for Spaces and Mission Control, and both will run. Diagonals mostly avoid them; if not, move those to the other finger count in System Settings > Trackpad > More Gestures.")
+            notes.append(Localizer.shared.t("notes.diagonal_swipe", trigger.fingers))
         }
         if trigger.fingers == 3, trigger.motion != .tap {
-            notes.append("If three-finger drag is on in Accessibility > Pointer Control, it will also drag.")
+            notes.append(Localizer.shared.t("notes.three_finger_drag"))
         }
         if trigger.motion == .hold, mapping.action.kind != .key {
-            notes.append("Holds keep keys down. Other actions run once when the hold starts.")
+            notes.append(Localizer.shared.t("notes.hold"))
         }
         return notes
     }
@@ -274,7 +274,7 @@ struct TeachButton: View {
             Button {
                 store.teaching = teaching ? nil : id
             } label: {
-                Text(teaching ? "Do the gesture…" : "Record Gesture")
+                Text(Localizer.shared.t(teaching ? "teach.recording" : "teach.record"))
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(teaching ? Theme.accent : Theme.ink)
                     .padding(.horizontal, 14)
@@ -285,10 +285,10 @@ struct TeachButton: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .help(teaching ? "Click to cancel" : "Click, then do the gesture on the trackpad")
+            .help(Localizer.shared.t(teaching ? "teach.help.cancel" : "teach.help.record"))
 
             if teaching {
-                Text(store.teachHint ?? "Tap, hold, or swipe with 3 to 5 fingers. Click to cancel.")
+                Text(store.teachHint ?? Localizer.shared.t("teach.hint"))
                     .font(.system(size: 11))
                     .foregroundStyle(store.teachHint == nil ? Theme.muted : Theme.warn)
                     .fixedSize(horizontal: false, vertical: true)
@@ -308,7 +308,7 @@ struct KeyRecorder: View {
         Button {
             recording ? stop() : start()
         } label: {
-            Text(recording ? "Type a key…" : combo.label)
+            Text(recording ? Localizer.shared.t("key.recorder.idle") : combo.label)
                 .font(.system(size: 13, weight: .medium).monospacedDigit())
                 .foregroundStyle(recording ? Theme.accent : Theme.ink)
                 .padding(.horizontal, 14)
@@ -319,7 +319,7 @@ struct KeyRecorder: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .help("Click, then press the key or shortcut")
+        .help(Localizer.shared.t("key.recorder.help"))
         .onDisappear { stop() }
     }
 
@@ -376,17 +376,17 @@ struct OpenField: View {
                         Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
                     }
                     .buttonStyle(.plain)
-                    .help("Clear")
+                    .help(Localizer.shared.t("open.clear.help"))
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
                 .background(Theme.quietWash, in: Capsule())
             } else {
-                TextField("https://… or choose an app", text: $target)
+                TextField(Localizer.shared.t("open.field.placeholder"), text: $target)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 230)
             }
-            Button("Choose App…") { choose() }
+            Button(Localizer.shared.t("open.choose_app")) { choose() }
         }
     }
 

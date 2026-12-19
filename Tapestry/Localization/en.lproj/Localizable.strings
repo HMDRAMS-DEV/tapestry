@@ -1,0 +1,127 @@
+/* Tapestry English language pack. This file is the key baseline: every other pack must match it. */
+
+/* Language picker. Pack names are written in their own language and never translated. */
+"language.system" = "System";
+"settings.language" = "Language";
+
+/* Window titles. "Tapestry" is a brand name and stays as is. */
+"window.settings" = "Tapestry Settings";
+
+/* Main window. */
+"main.title" = "Gestures";
+"main.add_gesture.help" = "Add a gesture";
+"main.settings.help" = "Settings";
+"main.empty" = "Add a gesture with the + button.";
+/* %1$@ = gesture name, %2$@ = relative time such as "just now". */
+"main.last_gesture" = "Last gesture: %1$@, %2$@";
+
+/* Gesture card and editor. */
+"card.toggle.on" = "On";
+"editor.teach" = "Teach";
+"editor.fingers" = "Fingers";
+"editor.gesture" = "Gesture";
+"editor.direction" = "Direction";
+"editor.action" = "Action";
+"editor.shortcut" = "Shortcut";
+"editor.choose_shortcut" = "Choose a shortcut";
+"editor.remove" = "Remove Gesture";
+
+/* Gesture kinds and direction names. Picker labels are title case; phrases fit in a sentence. */
+"motion.tap" = "Tap";
+"motion.hold" = "Hold";
+"motion.swipe" = "Swipe";
+"motion.phrase.tap" = "tap";
+"motion.phrase.hold" = "hold";
+"motion.phrase.up_right" = "swipe up-right";
+"motion.phrase.up_left" = "swipe up-left";
+"motion.phrase.down_right" = "swipe down-right";
+"motion.phrase.down_left" = "swipe down-left";
+"motion.phrase.up" = "swipe up";
+"motion.phrase.down" = "swipe down";
+"motion.phrase.left" = "swipe left";
+"motion.phrase.right" = "swipe right";
+/* %1$@ = finger count word, %2$@ = motion phrase. */
+"trigger.title" = "%1$@-finger %2$@";
+"trigger.fingers.three" = "Three";
+"trigger.fingers.four" = "Four";
+"trigger.fingers.five" = "Five";
+
+/* Notes under the editor. */
+"notes.shared" = "Another gesture uses this too. The one higher in the list runs.";
+"notes.lookup" = "If a three-finger tap also looks things up, turn off Look up & data detectors in System Settings > Trackpad.";
+/* %d = finger count. */
+"notes.straight_swipe" = "macOS may use %d-finger straight swipes for Spaces, Mission Control, and App Exposé, and both will run. Turn those off or move them to the other finger count in System Settings > Trackpad > More Gestures.";
+/* %d = finger count. */
+"notes.diagonal_swipe" = "macOS may use %d-finger swipes for Spaces and Mission Control, and both will run. Diagonals mostly avoid them; if not, move those to the other finger count in System Settings > Trackpad > More Gestures.";
+"notes.three_finger_drag" = "If three-finger drag is on in Accessibility > Pointer Control, it will also drag.";
+"notes.hold" = "Holds keep keys down. Other actions run once when the hold starts.";
+
+/* Teaching a gesture on the trackpad. */
+"teach.record" = "Record Gesture";
+"teach.recording" = "Do the gesture…";
+"teach.help.record" = "Click, then do the gesture on the trackpad";
+"teach.help.cancel" = "Click to cancel";
+"teach.hint" = "Tap, hold, or swipe with 3 to 5 fingers. Click to cancel.";
+"teach.hint.too_quick" = "Too quick for a tap. Rest the fingers a moment, then lift.";
+"teach.hint.too_slow" = "Too slow for a swipe. Finish within a second.";
+"teach.hint.too_short" = "Swipe farther, about a third of the trackpad, straight or on a true diagonal.";
+
+/* Key and link fields. */
+"key.recorder.idle" = "Type a key…";
+"key.recorder.help" = "Click, then press the key or shortcut";
+"open.field.placeholder" = "https://… or choose an app";
+"open.choose_app" = "Choose App…";
+"open.clear.help" = "Clear";
+
+/* Menu bar popover. */
+"popover.gestures.one" = "1 gesture";
+"popover.gestures.other" = "%d gestures";
+"popover.empty" = "No gestures yet.";
+"popover.open" = "Open Tapestry";
+"popover.settings" = "Settings…";
+"popover.reconnect" = "Reconnect Trackpads";
+"popover.quit" = "Quit Tapestry";
+"popover.more.help" = "More";
+"popover.off" = "Off";
+
+/* Accessibility permission tile. */
+"accessibility.needed" = "Needs Accessibility";
+"accessibility.detail" = "Gestures can't press keys until you allow it.";
+"accessibility.allow" = "Allow";
+
+/* Settings window. */
+"settings.general" = "General";
+"settings.open_at_login" = "Open Tapestry at login";
+"settings.gestures" = "Gestures";
+"settings.tap_press_time" = "Tap press time";
+"settings.tap_press_time.value" = "%d ms";
+"settings.tap_press_time.footer" = "How long fingers must rest before a lift counts as a tap. Lower feels quicker; higher ignores more drags and swipes. Holds start 150 ms after this.";
+"settings.permissions" = "Permissions";
+"settings.accessibility" = "Accessibility";
+"settings.accessibility.allowed" = "Allowed";
+"settings.accessibility.open_settings" = "Open System Settings";
+"settings.trackpads" = "Trackpads";
+"settings.trackpads.reconnect" = "Reconnect";
+"settings.permissions.footer" = "Tapestry needs Accessibility to press keys. Reconnect if a trackpad you just paired doesn't respond.";
+"settings.about" = "About";
+"settings.version" = "Version";
+
+/* Relative time for the last gesture. */
+"format.ago.now" = "just now";
+"format.ago.minutes" = "%dm ago";
+"format.ago.hours" = "%dh ago";
+"format.ago.days" = "%dd ago";
+
+/* Actions and their one-line summaries. */
+"action.kind.key" = "Key";
+"action.kind.shortcut" = "Shortcut";
+"action.kind.open" = "Open";
+/* %@ = key or shortcut symbols. */
+"action.summary.press_key" = "Press %@";
+"action.summary.hold_key" = "Hold %@";
+/* %@ = shortcut name. */
+"action.summary.run_shortcut" = "Run “%@”";
+"action.summary.run_shortcut.empty" = "Run a shortcut";
+/* %@ = app name or link host. */
+"action.summary.open" = "Open %@";
+"action.summary.open.empty" = "Open an app or link";

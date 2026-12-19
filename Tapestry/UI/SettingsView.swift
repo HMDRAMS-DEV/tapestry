@@ -8,8 +8,14 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("General") {
-                Toggle("Open Tapestry at login", isOn: $launchAtLogin)
+            Section(Localizer.shared.t("settings.general")) {
+                Toggle(Localizer.shared.t("settings.open_at_login"), isOn: $launchAtLogin)
+                Picker(Localizer.shared.t("settings.language"), selection: Binding(get: { Localizer.shared.selection }, set: { Localizer.shared.select($0) })) {
+                    Text(Localizer.shared.t("language.system")).tag(Localizer.systemSelection)
+                    ForEach(Language.all) { language in
+                        Text(verbatim: language.name).tag(language.id)
+                    }
+                }
                     .onChange(of: launchAtLogin) { _, on in
                         try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
                         launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -18,42 +24,42 @@ struct SettingsView: View {
 
             Section {
                 @Bindable var store = store
-                LabeledContent("Tap press time") {
+                LabeledContent(Localizer.shared.t("settings.tap_press_time")) {
                     HStack {
                         Slider(value: $store.minTapDuration, in: 0...0.4, step: 0.02)
-                        Text("\(Int((store.minTapDuration * 1000).rounded())) ms")
+                        Text(Localizer.shared.t("settings.tap_press_time.value", Int((store.minTapDuration * 1000).rounded())))
                             .monospacedDigit()
                             .frame(width: 52, alignment: .trailing)
                     }
                 }
             } header: {
-                Text("Gestures")
+                Text(Localizer.shared.t("settings.gestures"))
             } footer: {
-                Text("How long fingers must rest before a lift counts as a tap. Lower feels quicker; higher ignores more drags and swipes. Holds start 150 ms after this.")
+                Text(Localizer.shared.t("settings.tap_press_time.footer"))
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                LabeledContent("Accessibility") {
+                LabeledContent(Localizer.shared.t("settings.accessibility")) {
                     if store.trusted {
-                        Label("Allowed", systemImage: "checkmark.circle.fill")
+                        Label(Localizer.shared.t("settings.accessibility.allowed"), systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.secondary)
                     } else {
-                        Button("Open System Settings") { openAccessibilitySettings() }
+                        Button(Localizer.shared.t("settings.accessibility.open_settings")) { openAccessibilitySettings() }
                     }
                 }
-                LabeledContent("Trackpads") {
-                    Button("Reconnect") { Multitouch.start() }
+                LabeledContent(Localizer.shared.t("settings.trackpads")) {
+                    Button(Localizer.shared.t("settings.trackpads.reconnect")) { Multitouch.start() }
                 }
             } header: {
-                Text("Permissions")
+                Text(Localizer.shared.t("settings.permissions"))
             } footer: {
-                Text("Tapestry needs Accessibility to press keys. Reconnect if a trackpad you just paired doesn't respond.")
+                Text(Localizer.shared.t("settings.permissions.footer"))
                     .foregroundStyle(.secondary)
             }
 
-            Section("About") {
-                LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+            Section(Localizer.shared.t("settings.about")) {
+                LabeledContent(Localizer.shared.t("settings.version"), value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
             }
         }
         .formStyle(.grouped)

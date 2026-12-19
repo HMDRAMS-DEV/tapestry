@@ -27,7 +27,7 @@ struct TapestryApp: App {
         .defaultSize(width: 560, height: 640)
         .defaultPosition(.center)
 
-        Window("Tapestry Settings", id: WindowID.settings) {
+        Window(Text(verbatim: Localizer.shared.t("window.settings")), id: WindowID.settings) {
             SettingsView()
                 .environment(store)
         }
