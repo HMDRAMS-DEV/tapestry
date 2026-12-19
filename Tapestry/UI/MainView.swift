@@ -37,10 +37,15 @@ struct MainView: View {
                         .foregroundStyle(Theme.muted)
                 }
 
-                ForEach($store.mappings) { $mapping in
-                    MappingCard(mapping: $mapping, expanded: expanded == mapping.id) {
+                ForEach(store.mappings) { item in
+                    // Bindings look the mapping up by id, so removing one can't index a stale array.
+                    let mapping = Binding(
+                        get: { store.mappings.first { $0.id == item.id } ?? item },
+                        set: { store.update($0) }
+                    )
+                    MappingCard(mapping: mapping, expanded: expanded == item.id) {
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                            expanded = expanded == mapping.id ? nil : mapping.id
+                            expanded = expanded == item.id ? nil : item.id
                         }
                     }
                 }
@@ -169,7 +174,9 @@ struct MappingEditor: View {
             HStack {
                 Spacer()
                 Button(Localizer.shared.t("editor.remove"), role: .destructive) {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { store.remove(mapping.id) }
+                    // Copy the id out first: the binding goes stale the moment the array changes.
+                    let id = mapping.id
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { store.remove(id) }
                 }
                 .buttonStyle(.plain)
                 .font(.system(size: 12, weight: .medium))

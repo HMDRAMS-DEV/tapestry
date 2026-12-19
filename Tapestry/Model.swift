@@ -300,8 +300,16 @@ final class Store {
         return mapping
     }
 
+    /// Edits a mapping by id, so no one holds a binding into the array itself.
+    func update(_ mapping: Mapping) {
+        guard let i = mappings.firstIndex(where: { $0.id == mapping.id }) else { return }
+        mappings[i] = mapping
+    }
+
     func remove(_ id: Mapping.ID) {
         mappings.removeAll { $0.id == id }
+        if teaching == id { teaching = nil }
+        if focus == id { focus = nil }
     }
 
     /// Sets the taught mapping's gesture and ends teaching.
