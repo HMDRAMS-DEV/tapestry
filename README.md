@@ -57,6 +57,10 @@ macOS ties the Accessibility permission to the app's signature. `build.sh` signs
 
 To redraw the icon: `swift scripts/render-icon.swift`. To redraw the README banner: `scripts/render-banner.sh` (needs Google Chrome).
 
+## Language
+
+Tapestry speaks English and 简体中文. It follows your Mac's language by default; pick another in Settings.
+
 ## License
 
 MIT

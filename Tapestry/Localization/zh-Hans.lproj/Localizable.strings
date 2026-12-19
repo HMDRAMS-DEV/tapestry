@@ -1,0 +1,127 @@
+/* Tapestry 简体中文语言包。键名与 en.lproj/Localizable.strings 一一对应。 */
+
+/* 语言选择器。语言名称始终以该语言自身的写法显示，不翻译。 */
+"language.system" = "跟随系统";
+"settings.language" = "语言";
+
+/* 窗口标题。"Tapestry" 为品牌名，保持不变。 */
+"window.settings" = "Tapestry 设置";
+
+/* 主窗口。 */
+"main.title" = "手势";
+"main.add_gesture.help" = "添加手势";
+"main.settings.help" = "设置";
+"main.empty" = "点按 + 按钮添加手势。";
+/* %1$@ = 手势名称，%2$@ = “刚刚”“3 分钟前”等相对时间。 */
+"main.last_gesture" = "上次手势：%1$@，%2$@";
+
+/* 手势卡片与编辑器。 */
+"card.toggle.on" = "开";
+"editor.teach" = "录制";
+"editor.fingers" = "手指";
+"editor.gesture" = "手势";
+"editor.direction" = "方向";
+"editor.action" = "操作";
+"editor.shortcut" = "快捷指令";
+"editor.choose_shortcut" = "选取快捷指令";
+"editor.remove" = "移除此手势";
+
+/* 手势类型与方向名称。选择器用词较短；短语用于组成完整句子。 */
+"motion.tap" = "轻点";
+"motion.hold" = "按住";
+"motion.swipe" = "轻扫";
+"motion.phrase.tap" = "轻点";
+"motion.phrase.hold" = "按住";
+"motion.phrase.up_right" = "向右上轻扫";
+"motion.phrase.up_left" = "向左上轻扫";
+"motion.phrase.down_right" = "向右下轻扫";
+"motion.phrase.down_left" = "向左下轻扫";
+"motion.phrase.up" = "向上轻扫";
+"motion.phrase.down" = "向下轻扫";
+"motion.phrase.left" = "向左轻扫";
+"motion.phrase.right" = "向右轻扫";
+/* %1$@ = 手指数量，%2$@ = 手势短语。 */
+"trigger.title" = "%1$@指%2$@";
+"trigger.fingers.three" = "三";
+"trigger.fingers.four" = "四";
+"trigger.fingers.five" = "五";
+
+/* 编辑器下方的提示。 */
+"notes.shared" = "另一个手势也使用了同一手势。列表中靠前的会生效。";
+"notes.lookup" = "如果三指轻点也会触发查词，请在“系统设置”>“触控板”中关闭“查询与数据检测器”。";
+/* %d = 手指数。 */
+"notes.straight_swipe" = "macOS 可能会将 %d 指直线轻扫用于“空间”、调度中心和 App Exposé，两者会同时触发。请在“系统设置”>“触控板”>“更多手势”中关闭这些手势，或改用其他手指数。";
+/* %d = 手指数。 */
+"notes.diagonal_swipe" = "macOS 可能会将 %d 指轻扫用于“空间”和调度中心，两者会同时触发。斜向轻扫通常能避开；如仍有冲突，请在“系统设置”>“触控板”>“更多手势”中改用其他手指数。";
+"notes.three_finger_drag" = "如果已在“辅助功能”>“指针控制”中开启三指拖移，也会同时触发拖移。";
+"notes.hold" = "按住会让按键保持按下。其他操作只在按住开始时执行一次。";
+
+/* 在触控板上录制手势。 */
+"teach.record" = "录制手势";
+"teach.recording" = "请做手势…";
+"teach.help.record" = "点按后，在触控板上做手势";
+"teach.help.cancel" = "点按取消";
+"teach.hint" = "用 3 至 5 根手指轻点、按住或轻扫。点按可取消。";
+"teach.hint.too_quick" = "轻点太快了。手指稍停片刻再抬起。";
+"teach.hint.too_slow" = "轻扫太慢了。请在 1 秒内完成。";
+"teach.hint.too_short" = "再滑远一些，约触控板高度的三分之一，保持直线或沿对角线。";
+
+/* 按键与链接输入框。 */
+"key.recorder.idle" = "请按下按键…";
+"key.recorder.help" = "点按后，按下按键或快捷键";
+"open.field.placeholder" = "https://… 或选择应用";
+"open.choose_app" = "选择应用…";
+"open.clear.help" = "清除";
+
+/* 菜单栏弹出面板。 */
+"popover.gestures.one" = "1 个手势";
+"popover.gestures.other" = "%d 个手势";
+"popover.empty" = "还没有手势。";
+"popover.open" = "打开 Tapestry";
+"popover.settings" = "设置…";
+"popover.reconnect" = "重新连接触控板";
+"popover.quit" = "退出 Tapestry";
+"popover.more.help" = "更多";
+"popover.off" = "已关闭";
+
+/* 辅助功能权限提示。 */
+"accessibility.needed" = "需要辅助功能权限";
+"accessibility.detail" = "允许后，手势才能按下按键。";
+"accessibility.allow" = "允许";
+
+/* 设置窗口。 */
+"settings.general" = "通用";
+"settings.open_at_login" = "登录时打开 Tapestry";
+"settings.gestures" = "手势";
+"settings.tap_press_time" = "轻点按压时间";
+"settings.tap_press_time.value" = "%d 毫秒";
+"settings.tap_press_time.footer" = "手指需停留多久，抬起时才算一次轻点。数值越低响应越快；越高则能忽略更多拖拽和轻扫。按住会在此时间后再延迟 150 毫秒开始。";
+"settings.permissions" = "权限";
+"settings.accessibility" = "辅助功能";
+"settings.accessibility.allowed" = "已允许";
+"settings.accessibility.open_settings" = "打开系统设置";
+"settings.trackpads" = "触控板";
+"settings.trackpads.reconnect" = "重新连接";
+"settings.permissions.footer" = "Tapestry 需要辅助功能权限才能按下按键。如果刚配对的触控板没有反应，请重新连接。";
+"settings.about" = "关于";
+"settings.version" = "版本";
+
+/* 上次手势的相对时间。 */
+"format.ago.now" = "刚刚";
+"format.ago.minutes" = "%d 分钟前";
+"format.ago.hours" = "%d 小时前";
+"format.ago.days" = "%d 天前";
+
+/* 操作类型及其单行摘要。 */
+"action.kind.key" = "按键";
+"action.kind.shortcut" = "快捷指令";
+"action.kind.open" = "打开";
+/* %@ = 按键或快捷键符号。 */
+"action.summary.press_key" = "按下 %@";
+"action.summary.hold_key" = "按住 %@";
+/* %@ = 快捷指令名称。 */
+"action.summary.run_shortcut" = "运行“%@”";
+"action.summary.run_shortcut.empty" = "运行快捷指令";
+/* %@ = 应用名称或链接主机名。 */
+"action.summary.open" = "打开 %@";
+"action.summary.open.empty" = "打开应用或链接";

@@ -140,13 +140,13 @@ final class Detector {
         let motion: Motion?
         if !moved {
             motion = duration > maxTapDuration ? .hold : duration >= store.minTapDuration ? .tap : nil
-            if motion == nil { store.teachHint = "Too quick for a tap. Rest the fingers a moment, then lift." }
+            if motion == nil { store.teachHint = Localizer.shared.t("teach.hint.too_quick") }
         } else if duration > maxSwipeDuration {
             motion = nil
-            store.teachHint = "Too slow for a swipe. Finish within a second."
+            store.teachHint = Localizer.shared.t("teach.hint.too_slow")
         } else {
             motion = Motion.swipe([delta.x * aspect, delta.y])
-            if motion == nil { store.teachHint = "Swipe farther, about a third of the trackpad, straight or on a true diagonal." }
+            if motion == nil { store.teachHint = Localizer.shared.t("teach.hint.too_short") }
         }
         guard let motion else { return }
         let trigger = Trigger(fingers: maxFingers, motion: motion)

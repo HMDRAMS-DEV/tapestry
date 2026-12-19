@@ -34,7 +34,8 @@ struct PopoverView: View {
             HStack(alignment: .firstTextBaseline) {
                 Wordmark(size: 20)
                 Spacer()
-                Text("\(store.mappings.filter(\.enabled).count) gestures")
+                let count = store.mappings.filter(\.enabled).count
+                Text(count == 1 ? Localizer.shared.t("popover.gestures.one") : Localizer.shared.t("popover.gestures.other", count))
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.secondary)
             }
@@ -44,7 +45,7 @@ struct PopoverView: View {
             }
 
             if store.mappings.isEmpty {
-                Text("No gestures yet.")
+                Text(Localizer.shared.t("popover.empty"))
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
                     .padding(12)
@@ -79,17 +80,17 @@ struct PopoverView: View {
                 }
             }
             Spacer()
-            IconButton(symbol: "plus", help: "Add a gesture") {
+            IconButton(symbol: "plus", help: Localizer.shared.t("main.add_gesture.help")) {
                 store.focus = store.add().id
                 open(WindowID.main)
             }
-            IconButton(symbol: "gearshape", help: "Settings") { open(WindowID.settings) }
+            IconButton(symbol: "gearshape", help: Localizer.shared.t("main.settings.help")) { open(WindowID.settings) }
             Menu {
-                Button("Open Tapestry") { open(WindowID.main) }
-                Button("Settings…") { open(WindowID.settings) }
-                Button("Reconnect Trackpads") { Multitouch.start() }
+                Button(Localizer.shared.t("popover.open")) { open(WindowID.main) }
+                Button(Localizer.shared.t("popover.settings")) { open(WindowID.settings) }
+                Button(Localizer.shared.t("popover.reconnect")) { Multitouch.start() }
                 Divider()
-                Button("Quit Tapestry") { NSApp.terminate(nil) }
+                Button(Localizer.shared.t("popover.quit")) { NSApp.terminate(nil) }
             } label: {
                 Image(systemName: "ellipsis.circle")
             }
@@ -97,7 +98,7 @@ struct PopoverView: View {
             .menuIndicator(.hidden)
             .fixedSize()
             .foregroundStyle(.secondary)
-            .help("More")
+            .help(Localizer.shared.t("popover.more.help"))
         }
     }
 
@@ -115,14 +116,14 @@ struct AccessibilityTile: View {
                 .font(.system(size: 18))
                 .foregroundStyle(Theme.warn)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Needs Accessibility")
+                Text(Localizer.shared.t("accessibility.needed"))
                     .font(.system(size: 13, weight: .semibold))
-                Text("Gestures can't press keys until you allow it.")
+                Text(Localizer.shared.t("accessibility.detail"))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
-            Button("Allow") { openAccessibilitySettings() }
+            Button(Localizer.shared.t("accessibility.allow")) { openAccessibilitySettings() }
                 .buttonStyle(PillButtonStyle())
         }
         .padding(12)
@@ -151,7 +152,7 @@ struct MappingTile: View {
                 }
                 Spacer(minLength: 0)
                 if !mapping.enabled {
-                    Text("Off")
+                    Text(Localizer.shared.t("popover.off"))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.tertiary)
                 }

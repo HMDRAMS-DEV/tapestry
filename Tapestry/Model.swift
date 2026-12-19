@@ -16,10 +16,11 @@ enum Motion: String, Codable, CaseIterable, Identifiable {
     static let directions: [Motion] = [.up, .upRight, .right, .downRight, .down, .downLeft, .left, .upLeft]
 
     /// Short label for the gesture picker.
+    @MainActor
     var short: String {
         switch self {
-        case .tap: "Tap"
-        case .hold: "Hold"
+        case .tap: Localizer.shared.t("motion.tap")
+        case .hold: Localizer.shared.t("motion.hold")
         case .upRight: "↗"
         case .upLeft: "↖"
         case .downRight: "↘"
@@ -31,18 +32,19 @@ enum Motion: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    @MainActor
     var phrase: String {
         switch self {
-        case .tap: "tap"
-        case .hold: "hold"
-        case .upRight: "swipe up-right"
-        case .upLeft: "swipe up-left"
-        case .downRight: "swipe down-right"
-        case .downLeft: "swipe down-left"
-        case .up: "swipe up"
-        case .down: "swipe down"
-        case .left: "swipe left"
-        case .right: "swipe right"
+        case .tap: Localizer.shared.t("motion.phrase.tap")
+        case .hold: Localizer.shared.t("motion.phrase.hold")
+        case .upRight: Localizer.shared.t("motion.phrase.up_right")
+        case .upLeft: Localizer.shared.t("motion.phrase.up_left")
+        case .downRight: Localizer.shared.t("motion.phrase.down_right")
+        case .downLeft: Localizer.shared.t("motion.phrase.down_left")
+        case .up: Localizer.shared.t("motion.phrase.up")
+        case .down: Localizer.shared.t("motion.phrase.down")
+        case .left: Localizer.shared.t("motion.phrase.left")
+        case .right: Localizer.shared.t("motion.phrase.right")
         }
     }
 
@@ -93,9 +95,11 @@ struct Trigger: Codable, Hashable {
 
     static let fingerChoices = [3, 4, 5]
 
+    @MainActor
     var title: String {
-        let count = [3: "Three", 4: "Four", 5: "Five"][fingers] ?? "\(fingers)"
-        return "\(count)-finger \(motion.phrase)"
+        let count = [3: "trigger.fingers.three", 4: "trigger.fingers.four", 5: "trigger.fingers.five"][fingers]
+            .map { Localizer.shared.t($0) } ?? "\(fingers)"
+        return Localizer.shared.t("trigger.title", count, motion.phrase)
     }
 }
 
@@ -170,11 +174,12 @@ enum Action: Codable, Hashable {
     enum Kind: String, CaseIterable, Identifiable {
         case key, shortcut, open
         var id: String { rawValue }
+        @MainActor
         var label: String {
             switch self {
-            case .key: "Key"
-            case .shortcut: "Shortcut"
-            case .open: "Open"
+            case .key: Localizer.shared.t("action.kind.key")
+            case .shortcut: Localizer.shared.t("action.kind.shortcut")
+            case .open: Localizer.shared.t("action.kind.open")
             }
         }
     }
@@ -187,11 +192,15 @@ enum Action: Codable, Hashable {
         }
     }
 
+    @MainActor
     func summary(holding: Bool) -> String {
         switch self {
-        case .key(let combo): "\(holding ? "Hold" : "Press") \(combo.label)"
-        case .shortcut(let name): name.isEmpty ? "Run a shortcut" : "Run “\(name)”"
-        case .open(let target): target.isEmpty ? "Open an app or link" : "Open \(Self.displayName(target))"
+        case .key(let combo):
+            Localizer.shared.t(holding ? "action.summary.hold_key" : "action.summary.press_key", combo.label)
+        case .shortcut(let name):
+            name.isEmpty ? Localizer.shared.t("action.summary.run_shortcut.empty") : Localizer.shared.t("action.summary.run_shortcut", name)
+        case .open(let target):
+            target.isEmpty ? Localizer.shared.t("action.summary.open.empty") : Localizer.shared.t("action.summary.open", Self.displayName(target))
         }
     }
 
@@ -209,6 +218,7 @@ struct Mapping: Codable, Identifiable, Hashable {
     var action: Action
     var enabled = true
 
+    @MainActor
     var summary: String { action.summary(holding: trigger.motion == .hold) }
 }
 
@@ -290,8 +300,16 @@ final class Store {
         return mapping
     }
 
+    /// Edits a mapping by id, so no one holds a binding into the array itself.
+    func update(_ mapping: Mapping) {
+        guard let i = mappings.firstIndex(where: { $0.id == mapping.id }) else { return }
+        mappings[i] = mapping
+    }
+
     func remove(_ id: Mapping.ID) {
         mappings.removeAll { $0.id == id }
+        if teaching == id { teaching = nil }
+        if focus == id { focus = nil }
     }
 
     /// Sets the taught mapping's gesture and ends teaching.

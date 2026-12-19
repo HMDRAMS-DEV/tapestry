@@ -10,6 +10,11 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$here/Tapestry/Info.plist" "$app/Contents/Info.plist"
 iconutil -c icns "$here/Tapestry/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 
+# Language packs: one .lproj folder per language, each with a Localizable.strings.
+for lproj in "$here/Tapestry/Localization"/*.lproj; do
+    cp -R "$lproj" "$app/Contents/Resources/"
+done
+
 sdk=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk
 xcrun swiftc -O -sdk "$sdk" -parse-as-library -swift-version 6 -target arm64-apple-macos15.0 \
     -module-name Tapestry -o "$app/Contents/MacOS/Tapestry" \
